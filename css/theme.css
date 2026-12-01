@@ -1,0 +1,61 @@
+/* css/theme.css
+   Colores y tamaños de toda la app. Modo oscuro desde el inicio:
+   fondo pizarra suave (nunca negro puro), texto claro suave (nunca blanco puro),
+   colores apagados pero con buen contraste. */
+
+@font-face {
+  font-family: "Atkinson";
+  src: url("../fonts/AtkinsonHyperlegible-Regular.woff2") format("woff2");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Atkinson";
+  src: url("../fonts/AtkinsonHyperlegible-Bold.woff2") format("woff2");
+  font-weight: 700;
+}
+/* Solo contiene la "a" de un piso (de Andika), para mostrar las dos formas de la a minúscula. */
+@font-face {
+  font-family: "AndikaA";
+  src: url("../fonts/Andika-a-subset.woff2") format("woff2");
+}
+
+:root {
+  --bg: #1f2430;
+  --bg-2: #262d3b;
+  --panel: #2e3648;
+  --panel-2: #38415a;
+  --line: #141820;
+  --text: #ebe7dc;
+  --muted: #a3abbb;
+  --locked: #4a5163;
+  --locked-text: #7d8494;
+
+  --accent: #d2ad62;        /* dorado apagado */
+  --accent-dark: #9c7d3f;
+  --vowel: #6fa79d;         /* vocales: verde azulado apagado */
+  --vowel-dark: #4c7a72;
+  --consonant: #5d6e92;
+  --consonant-dark: #435273;
+  --ok: #78a872;
+  --ok-dark: #557c50;
+  --soft-red: #b9786a;
+  --highlight: #e3c27a;
+  --cursor: #e3c27a;
+
+  --flame-1: #a39a7a;
+  --flame-2: #b99a6a;
+  --flame-3: #c48f5c;
+  --flame-4: #c97f52;
+  --flame-5: #cc6f4a;
+
+  --font: "Atkinson", system-ui, sans-serif;
+  --scale: 1;                                  /* control A+ / A- */
+  --item-size: calc(64px * var(--scale));      /* letras de aprendizaje (mínimo 48px) */
+  --item-size-sm: calc(52px * var(--scale));
+  --ui-size: calc(24px * var(--scale));
+  --target: 72px;                              /* zonas de clic (mínimo 64px) */
+  --gap: 16px;
+  --radius: 8px;
+  --letter-spacing: 0.08em;
+  --block-shadow: 0 6px 0 var(--line);
+}

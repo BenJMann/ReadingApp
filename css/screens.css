@@ -1,0 +1,105 @@
+/* css/screens.css — pantallas: inicio, niveles, mago, trofeos, galería y juegos extra. */
+
+.start-screen { justify-content: center; height: 100%; gap: 28px; text-align: center; padding: 24px; }
+.start-owl { width: 220px; height: 242px; }
+.app-title { font-size: calc(48px * var(--scale)); margin: 0; letter-spacing: .04em; }
+.start-btn { font-size: calc(44px * var(--scale)); padding: 20px 60px; }
+.start-btn .icon { width: 56px; height: 56px; }
+
+.level-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; max-width: 1200px; margin: 0 auto; }
+.level-card {
+  position: relative; background: var(--panel-2); border: 4px solid var(--line); border-radius: 12px; box-shadow: var(--block-shadow);
+  padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; text-align: center; color: var(--text); font-family: var(--font);
+}
+.level-card:hover { filter: brightness(1.1); }
+.level-card.locked { background: var(--locked); color: var(--locked-text); filter: grayscale(1); cursor: default; }
+.level-card.done { background: #3c4a3c; }
+.level-img { width: 110px; height: 110px; }
+.level-num { font-size: calc(30px * var(--scale)); font-weight: 700; }
+.level-name { font-size: calc(19px * var(--scale)); color: inherit; opacity: .9; }
+.level-lock, .level-check { width: 40px; height: 40px; }
+.level-check { color: var(--ok); }
+
+.screen-start, .screen-goodbye { height: 100%; }
+
+/* Mago */
+.avatar-screen { display: flex; gap: 40px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+.avatar-preview { background: var(--panel); border: 4px solid var(--line); border-radius: 12px; padding: 16px; }
+.avatar-owl { position: relative; width: 140px; height: 154px; }
+.avatar-owl .icon { position: absolute; inset: 0; }
+.avatar-rows { align-items: stretch; }
+.avatar-row { display: flex; flex-direction: column; gap: 8px; }
+.avatar-row-label { font-size: calc(26px * var(--scale)); font-weight: 700; }
+.avatar-opt { width: 92px; height: 92px; padding: 6px; }
+.avatar-opt.selected { outline: 6px solid var(--highlight); outline-offset: 3px; }
+.avatar-opt .swatch { width: 60px; height: 60px; }
+.avatar-opt .opt-img { width: 72px; height: 80px; }
+.avatar-opt { height: 100px; }
+
+/* Trofeos */
+.trophies { display: flex; flex-direction: column; gap: 28px; }
+.trophies > section { width: 100%; max-width: 1200px; margin: 0 auto; }
+.trophy-section { background: var(--bg-2); border: 4px solid var(--line); border-radius: 12px; padding: 16px; }
+.trophy-head { display: flex; align-items: center; gap: 12px; background: none; border: 0; font-size: calc(32px * var(--scale)); font-weight: 700; cursor: pointer; margin: 0 auto 12px; }
+.trophy-head .icon { width: 36px; height: 36px; }
+.trophy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+.trophy { background: var(--panel); border: 3px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; font-family: var(--font); color: var(--text); }
+.trophy-img { width: 100px; height: 100px; }
+.trophy-name { font-size: calc(18px * var(--scale)); font-weight: 700; text-align: center; }
+.trophy-count { font-size: calc(18px * var(--scale)); color: var(--accent); font-weight: 700; }
+.trophy.silhouette .trophy-img { filter: brightness(0) opacity(.45); }
+.trophy.silhouette .trophy-name { color: var(--muted); }
+
+/* Galería */
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+.gallery-card { background: var(--panel); border: 4px solid var(--line); border-radius: 10px; padding: 8px; cursor: pointer; }
+.gallery-img { width: 100%; height: auto; }
+.gallery-img svg, .gallery-big svg { width: 100%; height: auto; border-radius: 6px; }
+.gallery-big { width: min(900px, 86vw); height: auto; display: block; }
+
+/* Juegos extra */
+.bonus-choose { gap: 28px; }
+.bonus-card {
+  width: 260px; padding: 20px; background: var(--panel-2); border: 4px solid var(--line); border-radius: 12px; box-shadow: var(--block-shadow);
+  display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; color: var(--text); font-family: var(--font);
+}
+.bonus-icon { width: 90px; height: 90px; }
+.bonus-name { font-size: calc(28px * var(--scale)); font-weight: 700; }
+.bonus-settings h2 { margin: 0; font-size: calc(36px * var(--scale)); }
+.speed-picker .btn.on, .toggle.on { background: var(--accent); color: #231c0e; }
+.bonus-stage { padding: 0 16px 8px; }
+.bonus-game { width: 100%; height: 100%; gap: 8px; }
+.bonus-hud { gap: 24px; }
+.bonus-hud .tile.big { font-size: calc(64px * var(--scale)); min-width: 110px; min-height: 100px; }
+.pause-btn { font-size: calc(22px * var(--scale)); }
+.arena {
+  position: relative; flex: 1; width: 100%; min-height: 360px; overflow: hidden;
+  border: 4px solid var(--line); border-radius: 12px; background: #2b3550;
+}
+.ball {
+  position: absolute; left: 0; top: 0; width: 96px; height: 96px; border-radius: 50%;
+  border: 4px solid var(--line); background: #c9b88f; color: #231c0e; font-family: var(--font);
+  font-weight: 700; font-size: calc(36px * var(--scale)); cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: inset -8px -8px 0 rgba(0, 0, 0, .18);
+}
+.ball.caught { animation: glow .3s; background: var(--ok); }
+.rider { position: absolute; left: 0; top: 0; width: 130px; height: 130px; pointer-events: none; }
+.rider-wizard { position: absolute; left: 30px; top: 0; width: 70px; height: 114px; }
+.rider-broom { position: absolute; left: 0; top: 70px; width: 130px; height: 60px; color: #c9a45c; transform: rotate(45deg); }
+.sort-arena { background: #2e3648; }
+.sort-boxes { position: absolute; left: 0; right: 0; bottom: 16px; gap: 60px; }
+.sort-box {
+  width: 200px; height: 150px; background: #6b5a45; border: 4px solid var(--line); border-radius: 10px; color: var(--text);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; box-shadow: var(--block-shadow);
+}
+.sort-box.target { outline: 5px dashed var(--highlight); outline-offset: 4px; }
+.sort-box .box-icon { width: 44px; height: 44px; }
+.box-label { font-size: calc(48px * var(--scale)); font-weight: 700; }
+.block-fall {
+  position: absolute; left: 0; top: 0; min-width: 110px; height: 100px; padding: 0 12px; background: var(--consonant); border: 4px solid var(--line);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: calc(48px * var(--scale)); font-weight: 700;
+  box-shadow: var(--block-shadow);
+}
+.caught { gap: 10px; }
+.prize-img { width: 90px; height: 90px; }
+.screen-body.center { align-items: flex-start; }

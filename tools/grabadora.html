@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Grabadora de sonidos</title>
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="../css/base.css">
+<style>
+  body { overflow: auto; padding: 24px; }
+  h1 { margin: 0 0 8px; }
+  p { color: var(--muted); max-width: 900px; }
+  table { border-collapse: collapse; margin: 16px 0; }
+  td, th { padding: 6px 12px; border-bottom: 2px solid var(--panel); text-align: left; }
+  .item { font-size: 40px; font-weight: 700; min-width: 120px; }
+  .btn { min-height: 48px; font-size: 18px; padding: 4px 16px; }
+  .rec { background: var(--soft-red); }
+  .ok { color: var(--ok); font-weight: 700; }
+  textarea { width: min(900px, 95vw); height: 140px; background: var(--panel); color: var(--text); font-family: monospace; font-size: 15px; }
+  section { margin-bottom: 32px; }
+</style>
+</head>
+<body>
+  <h1>Grabadora de sonidos de letras y sílabas</h1>
+  <p>Graba el SONIDO de cada letra (nunca su nombre: "mmm", no "eme") y de cada sílaba.
+     Cada grabación se descarga con el nombre correcto. Mueve los archivos a
+     <b>audio/letters/</b> o <b>audio/syllables/</b> y copia la lista de abajo en
+     <b>content/audioManifest.js</b>.</p>
+  <div id="lists"></div>
+  <section>
+    <h2>Para content/audioManifest.js</h2>
+    <textarea id="manifest" readonly></textarea>
+  </section>
+
+  <script src="../content/strings.js"></script>
+  <script src="../content/letters.js"></script>
+  <script src="../content/levels.js"></script>
+  <script src="../content/missions/L1.js"></script>
+  <script src="../content/missions/L2_L7.js"></script>
+  <script src="../content/audioManifest.js"></script>
+  <script src="../js/core/dom.js"></script>
+  <script>
+    // Mismo nombre de archivo que usa la app (js/core/audio.js).
+    function fileName(v) {
+      return v.normalize("NFC").replace(/ñ/g, "nn").replace(/[áéíóú]/g, function (c) {
+        return { "á": "a_", "é": "e_", "í": "i_", "ó": "o_", "ú": "u_" }[c];
+      });
+    }
+    const recorded = { letters: (App.AUDIO_MANIFEST.letters || []).slice(), syllables: (App.AUDIO_MANIFEST.syllables || []).slice() };
+    function updateManifest() {
+      document.getElementById("manifest").value =
+        "  letters: " + JSON.stringify(recorded.letters) + ",\n  syllables: " + JSON.stringify(recorded.syllables) + ",";
+    }
+
+    const letters = [], syllables = [];
+    App.LEVELS.forEach(function (l) {
+      l.missions.forEach(function (id) {
+        const m = App.MISSIONS[id];
+        (m.letters || []).forEach(function (x) { if (letters.indexOf(x) < 0) letters.push(x); });
+        (m.syllables || []).forEach(function (x) { if (syllables.indexOf(x) < 0) syllables.push(x); });
+      });
+    });
+
+    let stream = null;
+    async function mic() {
+      if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      return stream;
+    }
+
+    function table(title, items, list, folder) {
+      const sec = App.el("section", {}, [App.el("h2", { text: title + " (carpeta audio/" + folder + "/)" })]);
+      const t = App.el("table");
+      items.forEach(function (v) {
+        const status = App.el("span", { class: "ok", text: list.indexOf(v) >= 0 ? "✓" : "" });
+        const audio = App.el("audio", { controls: true, hidden: true });
+        const btn = App.el("button", { class: "btn" }, ["Grabar"]);
+        let rec = null, chunks = [];
+        btn.addEventListener("click", async function () {
+          if (rec && rec.state === "recording") { rec.stop(); return; }
+          const s = await mic();
+          chunks = [];
+          rec = new MediaRecorder(s, { mimeType: "audio/webm" });
+          rec.ondataavailable = function (e) { chunks.push(e.data); };
+          rec.onstop = function () {
+            btn.textContent = "Grabar otra vez"; btn.classList.remove("rec");
+            const blob = new Blob(chunks, { type: "audio/webm" });
+            audio.src = URL.createObjectURL(blob); audio.hidden = false;
+            const a = document.createElement("a");
+            a.href = audio.src; a.download = fileName(v) + ".webm";
+            document.body.appendChild(a); a.click(); a.remove();
+            if (list.indexOf(v) < 0) list.push(v);
+            status.textContent = "✓"; updateManifest();
+          };
+          rec.start();
+          btn.textContent = "Detener"; btn.classList.add("rec");
+        });
+        const cell = App.el("td", { class: "item" }); cell.innerHTML = App.itemHTML(v);
+        t.appendChild(App.el("tr", {}, [cell, App.el("td", {}, [btn]), App.el("td", {}, [audio]), App.el("td", {}, [status])]));
+      });
+      sec.appendChild(t);
+      return sec;
+    }
+    const box = document.getElementById("lists");
+    box.appendChild(table("Letras", letters, recorded.letters, "letters"));
+    box.appendChild(table("Sílabas", syllables, recorded.syllables, "syllables"));
+    updateManifest();
+  </script>
+</body>
+</html>
