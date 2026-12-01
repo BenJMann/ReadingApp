@@ -3,7 +3,7 @@
 window.App = window.App || {};
 
 (function () {
-  const KEY = "codigos-secretos-progreso";
+  const KEY = App.storageKey || "codigos-secretos-progreso";   // testing.html usa otra clave
   const VERSION = 1;
 
   function fresh() {
@@ -46,7 +46,7 @@ window.App = window.App || {};
   }
 
   App.state = load();
-  App.dev = /[?&]dev=1/.test(location.search);
+  App.dev = App.dev || /[?&]dev=1/.test(location.search);
 
   App.save = function () {
     try { localStorage.setItem(KEY, JSON.stringify(App.state)); } catch (e) { /* sin almacenamiento */ }

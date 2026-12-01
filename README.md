@@ -41,5 +41,13 @@ into `audio/letters/` and `audio/syllables/`, and paste the generated list into 
 - Not built yet: the phrase/sentence exercises and Levels VIII–X (FUTURE WORK in the sheet). A TTS audio
   script is also not built; the app already plays pre-generated phrase audio with word timings if added to the manifest.
 
-## Testing shortcut
-`index.html?dev=1` unlocks everything. Add `&go=mission&m=L2M1&p=letras&ex=02` to open one exercise directly.
+## Testing
+Open `testing.html`. It is the same app with a **TEST** panel on the right (click the red tab to hide it):
+- jump to any level, mission, phase and exercise (or step with Prev / Next), the level intro, the bonus games, and every other screen;
+- **Finish this exercise** runs the real end-of-exercise flow; **Set progress to just before this exercise** lets you reach a phase, mission or level celebration in one click;
+- **Unlock everything** (on by default) can be turned off to see the locks as the player will;
+- **Give all…** fills the trophies, avatar options and gallery; **Reset test progress** starts over.
+
+Test progress is saved separately, so it never changes the real progress in `index.html`. A reload returns to the same screen.
+If you add a script to `index.html`, add it to `testing.html` too (`node tools/check_content.js` warns if they differ).
+`index.html?dev=1&go=mission&m=L2M1&p=letras&ex=02` still works as a quick shortcut.

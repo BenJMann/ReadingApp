@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PRUEBAS · Entrenamiento en códigos secretos</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/screens.css">
+  <style>
+    /* Test panel only: not part of the app. */
+    #tp-tab {
+      position: fixed; right: 0; top: 12px; z-index: 10001; font: 700 15px/1 system-ui, sans-serif;
+      background: #c0392b; color: #fff; border: 0; border-radius: 8px 0 0 8px; padding: 10px 12px; cursor: pointer;
+    }
+    #tp {
+      position: fixed; right: 0; top: 0; bottom: 0; width: 320px; z-index: 10000; overflow-y: auto;
+      background: #1b1f27; color: #e8e8e8; border-left: 3px solid #c0392b; padding: 48px 14px 20px;
+      font: 14px/1.35 system-ui, sans-serif; box-shadow: -6px 0 20px rgba(0, 0, 0, .4);
+    }
+    #tp.closed { display: none; }
+    #tp h3 { margin: 16px 0 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #e9a89f; }
+    #tp .where { background: #262c38; border-radius: 6px; padding: 6px 8px; font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; }
+    #tp label { display: block; margin: 4px 0; }
+    #tp select { width: 100%; font: inherit; padding: 4px; background: #2b3240; color: inherit; border: 1px solid #4a5366; border-radius: 4px; }
+    #tp .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    #tp button.t {
+      font: inherit; padding: 5px 9px; background: #343c4d; color: inherit; border: 1px solid #56607a; border-radius: 5px; cursor: pointer;
+    }
+    #tp button.t:hover { background: #46506a; }
+    #tp button.t.main { background: #8e3b2f; border-color: #c0392b; }
+    #tp .note { color: #9aa3b5; font-size: 12px; margin: 6px 0 0; }
+    #tp input[type=checkbox] { vertical-align: -2px; margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <div id="app"><main id="screen"></main></div>
+
+  <!-- Test mode: everything unlocked, and progress saved under its own key so the real app is never touched. -->
+  <script>window.App = { dev: true, storageKey: "codigos-secretos-pruebas" };</script>
+
+  <!-- Same scripts as index.html, in the same order (node tools/check_content.js checks they match). -->
+  <script src="content/strings.js"></script>
+  <script src="content/letters.js"></script>
+  <script src="content/words.js"></script>
+  <script src="content/exercises.js"></script>
+  <script src="content/levels.js"></script>
+  <script src="content/missions/L1.js"></script>
+  <script src="content/missions/L2_L7.js"></script>
+  <script src="content/bonusGames.js"></script>
+  <script src="content/badges.js"></script>
+  <script src="content/rewards.js"></script>
+  <script src="content/tools.js"></script>
+  <script src="content/prizes.js"></script>
+  <script src="content/avatar.js"></script>
+  <script src="content/images/icons.js"></script>
+  <script src="content/images/characters.js"></script>
+  <script src="content/images/words.js"></script>
+  <script src="content/pictures/pictures.js"></script>
+  <script src="content/audioManifest.js"></script>
+
+  <script src="js/core/dom.js"></script>
+  <script src="js/core/rng.js"></script>
+  <script src="js/core/content.js"></script>
+  <script src="js/core/state.js"></script>
+  <script src="js/core/audio.js"></script>
+  <script src="js/core/picker.js"></script>
+  <script src="js/ui/widgets.js"></script>
+  <script src="js/ui/owl.js"></script>
+  <script src="js/ui/keyboardChart.js"></script>
+  <script src="js/ui/scroll.js"></script>
+  <script src="js/exercises/common.js"></script>
+  <script src="js/exercises/basic.js"></script>
+  <script src="js/exercises/boards.js"></script>
+  <script src="js/screens/menus.js"></script>
+  <script src="js/screens/mission.js"></script>
+  <script src="js/screens/bonus.js"></script>
+  <script src="js/core/app.js"></script>
+
+  <!-- ---------- Test panel ---------- -->
+  <script>
+  (function () {
+    const PLACE_KEY = "tp-place";      // sessionStorage: reopen the same screen after a reload
+    const UNLOCK_KEY = "tp-unlock";    // localStorage: "Unlock everything" on/off
+    let last = { name: "start", params: {} };
+    let ctx = null;                     // the running exercise (captured from the engines)
+
+    try { App.dev = localStorage.getItem(UNLOCK_KEY) !== "0"; } catch (e) { /* no storage */ }
+
+    // Capture each exercise's ctx so "Finish this exercise" works with or without "Unlock everything".
+    Object.keys(App.engines).forEach(function (k) {
+      const engine = App.engines[k];
+      App.engines[k] = function (c) { ctx = c; return engine(c); };
+    });
+
+    // Every exercise of the game, in play order.
+    const ORDER = [];
+    App.content.allMissions().forEach(function (m) {
+      m.phases.forEach(function (ph) {
+        ph.exercises.forEach(function (e) { ORDER.push({ m: m.id, p: ph.id, ex: e.ex }); });
+      });
+    });
+    function orderIndex(m, p, ex) {
+      return ORDER.findIndex(function (o) { return o.m === m && o.p === p && o.ex === ex; });
+    }
+
+    // ---------- Build the panel ----------
+    const tab = document.createElement("button");
+    tab.id = "tp-tab"; tab.textContent = "TEST";
+    const panel = document.createElement("div");
+    panel.id = "tp";
+    panel.innerHTML =
+      '<div class="where" id="tp-where"></div>' +
+      '<h3>Exercise</h3>' +
+      '<label>Level <select id="tp-level"></select></label>' +
+      '<label>Mission <select id="tp-mission"></select></label>' +
+      '<label>Phase <select id="tp-phase"></select></label>' +
+      '<label>Exercise <select id="tp-ex"></select></label>' +
+      '<div class="btns"><button class="t" data-a="prev">◀ Prev</button><button class="t main" data-a="open">Open exercise</button><button class="t" data-a="next">Next ▶</button></div>' +
+      '<h3>Mission screens</h3>' +
+      '<div class="btns"><button class="t" data-a="newLevel">Level intro (owl + scroll)</button><button class="t" data-a="bonusMenu">Bonus games menu</button></div>' +
+      '<label>Bonus game <select id="tp-game"></select></label>' +
+      '<div class="btns"><button class="t" data-a="bonusGame">Open bonus game</button></div>' +
+      '<h3>Other screens</h3>' +
+      '<div class="btns">' +
+        '<button class="t" data-go="start">Comenzar</button><button class="t" data-go="welcome">Welcome (levels)</button>' +
+        '<button class="t" data-go="avatar">Avatar</button><button class="t" data-go="trophies">Trophies</button>' +
+        '<button class="t" data-go="gallery">Gallery</button><button class="t" data-go="goodbye">Goodbye</button>' +
+      '</div>' +
+      '<h3>Flow</h3>' +
+      '<div class="btns"><button class="t main" data-a="finish">Finish this exercise</button></div>' +
+      '<p class="note">Runs the real end-of-exercise flow (celebration, tool/reward pick, badge, end-of-session dialog).</p>' +
+      '<div class="btns"><button class="t" data-a="before">Set progress to just before this exercise</button></div>' +
+      '<p class="note">Marks everything earlier in the game as done and everything from here on as not done. Then "Finish" on the last exercise of a phase, mission or level shows that celebration.</p>' +
+      '<label style="margin-top:10px"><input type="checkbox" id="tp-unlock">Unlock everything</label>' +
+      '<p class="note">Turn off to see locks and the fixed first-time order as the player will.</p>' +
+      '<h3>Progress</h3>' +
+      '<div class="btns"><button class="t" data-a="giveAll">Give all rewards, tools, badges, prizes, pictures</button><button class="t" data-a="reset">Reset test progress</button></div>' +
+      '<p class="note">Test progress is saved separately from index.html, so nothing here changes the real progress.</p>';
+    document.body.appendChild(panel);
+    document.body.appendChild(tab);
+
+    const $ = function (id) { return document.getElementById(id); };
+    const sel = { level: $("tp-level"), mission: $("tp-mission"), phase: $("tp-phase"), ex: $("tp-ex"), game: $("tp-game") };
+    function fill(select, items, value) {
+      select.innerHTML = "";
+      items.forEach(function (it) {
+        const o = document.createElement("option");
+        o.value = it[0]; o.textContent = it[1];
+        select.appendChild(o);
+      });
+      if (value != null && items.some(function (it) { return it[0] === value; })) select.value = value;
+    }
+
+    function fillLevels(v) {
+      fill(sel.level, App.content.levels().filter(function (l) { return l.missions.length; }).map(function (l) {
+        return [l.id, l.num + " · " + l.name];
+      }), v);
+    }
+    function fillMissions(v) {
+      fill(sel.mission, App.content.missionsOf(sel.level.value).map(function (m) {
+        return [m.id, m.id + " · " + m.title + (m.letters && m.letters.length ? " (" + m.letters.join(" ") + ")" : "")];
+      }), v);
+    }
+    function fillPhases(v) {
+      fill(sel.phase, App.MISSIONS[sel.mission.value].phases.map(function (p) { return [p.id, p.id]; }), v);
+    }
+    function fillExercises(v) {
+      const ph = App.content.phase(sel.mission.value, sel.phase.value);
+      fill(sel.ex, ph.exercises.map(function (e) {
+        const d = App.EXERCISES[e.ex];
+        return [e.ex, e.ex + " · " + d.engine + " (" + d.unit + ") · " + e.flames + " flame" + (e.flames > 1 ? "s" : "")];
+      }), v);
+    }
+    function fillGames(v) {
+      fill(sel.game, (App.MISSIONS[sel.mission.value].bonusGames || []).map(function (id) {
+        const g = App.BONUS_GAMES.find(function (x) { return x.id === id; });
+        return [id, id + (g ? " · " + g.difficulty + " flame" + (g.difficulty > 1 ? "s" : "") : "")];
+      }), v);
+    }
+    function setSelects(m, p, ex) {
+      const mission = App.MISSIONS[m];
+      if (!mission) return;
+      fillLevels(mission.level); fillMissions(m); fillPhases(p); fillExercises(ex); fillGames();
+    }
+
+    sel.level.addEventListener("change", function () { fillMissions(); fillPhases(); fillExercises(); fillGames(); });
+    sel.mission.addEventListener("change", function () { fillPhases(); fillExercises(); fillGames(); });
+    sel.phase.addEventListener("change", function () { fillExercises(); });
+
+    // ---------- Track where the app is ----------
+    const go = App.go;
+    App.go = function (name, params) {
+      if (name !== "mission") ctx = null;
+      last = { name: name, params: params || {} };
+      go(name, params);
+      try { sessionStorage.setItem(PLACE_KEY, JSON.stringify(last)); } catch (e) { /* no storage */ }
+      showWhere();
+    };
+    function showWhere() {
+      let s = last.name;
+      if (ctx && last.name === "mission") {
+        s += " · " + ctx.m.id + " · " + ctx.phaseId + " · " + ctx.ex;
+        setSelects(ctx.m.id, ctx.phaseId, ctx.ex);
+      } else if (last.params.missionId) {
+        s += " · " + last.params.missionId + (last.params.game ? " · " + last.params.game : "");
+      } else if (last.params.levelId) s += " · " + last.params.levelId;
+      $("tp-where").textContent = s;
+    }
+
+    function openEx(o) { App.go("mission", { missionId: o.m, phaseId: o.p, ex: o.ex }); }
+    function selected() { return { m: sel.mission.value, p: sel.phase.value, ex: sel.ex.value }; }
+    // The exercise on screen if there is one, otherwise the one chosen in the lists.
+    function current() { return ctx && last.name === "mission" ? { m: ctx.m.id, p: ctx.phaseId, ex: ctx.ex } : selected(); }
+    function rerender() { App.go(last.name, last.params); }
+
+    function setBefore(o) {
+      const S = App.state;
+      S.ex = {}; S.phases = {}; S.missions = {}; S.levels = {};
+      const stop = orderIndex(o.m, o.p, o.ex);
+      ORDER.slice(0, stop).forEach(function (e) {
+        S.ex[App.content.exKey(e.m, e.p, e.ex)] = { done: true, plays: 1 };
+      });
+      App.content.allMissions().forEach(function (m) {
+        let all = true;
+        m.phases.forEach(function (ph) {
+          const done = ph.exercises.every(function (e) { return App.progress.exDone(m.id, ph.id, e.ex); });
+          if (done) S.phases[m.id + ":" + ph.id] = true; else all = false;
+        });
+        if (all) S.missions[m.id] = true;
+      });
+      S.badges = [];
+      App.content.levels().forEach(function (l) {
+        if (l.missions.length && l.missions.every(function (mid) { return S.missions[mid]; })) {
+          S.levels[l.id] = true;
+          if (l.badge) S.badges.push(l.badge);
+        }
+      });
+      App.save();
+    }
+
+    const PAINT = ["#6f8fb8", "#8fb87a", "#c9a45c", "#b87a8f", "#7ab8b0", "#a58fc4", "#c98a5c", "#9aa36b"];
+    function giveAll() {
+      const S = App.state;
+      const add = function (list, ids) { ids.forEach(function (id) { if (list.indexOf(id) < 0) list.push(id); }); };
+      add(S.rewards, App.REWARDS.map(function (r) { return r.id; }));
+      add(S.tools, App.TOOLS.map(function (t) { return t.id; }));
+      add(S.badges, App.BADGES.map(function (b) { return b.id; }));
+      App.PRIZES.forEach(function (p) { S.prizes[p.id] = Math.max(S.prizes[p.id] || 0, 1); });
+      S.collectibles = Math.max(S.collectibles, 3);
+      Object.keys(App.PICTURES).forEach(function (id) {
+        if (S.gallery.some(function (g) { return g.pic === id; })) return;
+        const fills = {};
+        App.PICTURES[id].regions.forEach(function (r, i) { fills[r.id] = PAINT[i % PAINT.length]; });
+        S.gallery.push({ pic: id, fills: fills, date: App.today() });
+      });
+      App.save();
+    }
+
+    const actions = {
+      open: function () { openEx(selected()); },
+      prev: function () { const c = current(), i = orderIndex(c.m, c.p, c.ex); if (i > 0) openEx(ORDER[i - 1]); },
+      next: function () { const c = current(), i = orderIndex(c.m, c.p, c.ex); if (i < ORDER.length - 1) openEx(ORDER[i + 1]); },
+      newLevel: function () { App.go("newLevel", { levelId: sel.level.value }); },
+      bonusMenu: function () { App.go("bonus", { missionId: sel.mission.value }); },
+      bonusGame: function () { if (sel.game.value) App.go("bonus", { missionId: sel.mission.value, game: sel.game.value }); },
+      finish: function () {
+        if (ctx && last.name === "mission" && ctx.alive() && !document.querySelector(".overlay")) ctx.finish();
+        else alert("Open an exercise first (and close any dialog).");
+      },
+      before: function () { setBefore(current()); rerender(); },
+      giveAll: function () { giveAll(); rerender(); },
+      reset: function () {
+        if (!confirm("Reset all test progress? (The real app's progress is not affected.)")) return;
+        try { localStorage.removeItem(App.storageKey); sessionStorage.removeItem(PLACE_KEY); } catch (e) { /* no storage */ }
+        location.reload();
+      },
+    };
+
+    panel.addEventListener("click", function (e) {
+      const b = e.target.closest("button");
+      if (!b) return;
+      b.blur();   // give the keyboard back to the exercise
+      if (b.dataset.go) App.go(b.dataset.go, {});
+      else if (actions[b.dataset.a]) actions[b.dataset.a]();
+    });
+    // Arrow keys / typing in the lists should not reach the exercise.
+    panel.addEventListener("keydown", function (e) { if (e.target.tagName === "SELECT") e.stopPropagation(); });
+    panel.addEventListener("change", function (e) { if (e.target.tagName === "SELECT") e.target.blur(); });
+
+    const unlock = $("tp-unlock");
+    unlock.checked = App.dev;
+    unlock.addEventListener("change", function () {
+      App.dev = unlock.checked;
+      try { localStorage.setItem(UNLOCK_KEY, App.dev ? "1" : "0"); } catch (e) { /* no storage */ }
+      unlock.blur();
+      rerender();
+    });
+
+    let open = true;
+    try { open = sessionStorage.getItem("tp-open") !== "0"; } catch (e) { /* no storage */ }
+    function setOpen(v) {
+      open = v; panel.classList.toggle("closed", !open);
+      try { sessionStorage.setItem("tp-open", open ? "1" : "0"); } catch (e) { /* no storage */ }
+    }
+    setOpen(open);
+    tab.addEventListener("click", function () { tab.blur(); setOpen(!open); });
+
+    setSelects(ORDER[0].m, ORDER[0].p, ORDER[0].ex);
+
+    // Read now: app.js shows Comenzar on load, which would overwrite it.
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(PLACE_KEY)); } catch (e) { /* none */ }
+    // Runs after app.js has shown Comenzar: go back to where we were before a reload.
+    window.addEventListener("DOMContentLoaded", function () {
+      if (saved && saved.name && App.screens[saved.name]) {
+        try { App.go(saved.name, saved.params); } catch (e) { App.go("start"); }
+      } else showWhere();
+    });
+  })();
+  </script>
+</body>
+</html>

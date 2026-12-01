@@ -113,4 +113,8 @@ order.forEach(function (id) {
 });
 if (missing.length) console.log("  Consonantes sin grabar (usa tools/grabadora.html): " + missing.join(", "));
 
+section("testing.html");
+const scriptsOf = function (f) { return (fs.readFileSync(path.join(root, f), "utf8").match(/<script src="[^"]+"/g) || []).join("\n"); };
+if (scriptsOf("index.html") !== scriptsOf("testing.html")) warn("testing.html no carga los mismos scripts que index.html (mismo orden)");
+
 console.log("\n" + (warnings ? warnings + " aviso(s)." : "Todo bien."));
