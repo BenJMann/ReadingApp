@@ -10,16 +10,29 @@
   <link rel="stylesheet" href="css/screens.css">
   <style>
     /* Test panel only: not part of the app. */
+    /* Open: the app shrinks to sit beside the panel. Collapsed: a slim strip on the right edge. */
+    :root { --tp-w: 320px; --tp-strip: 34px; }
+    #app { right: var(--tp-w); }
+    body.tp-collapsed #app { right: var(--tp-strip); }
+    /* Dialogs and toasts attach to <body>: centre them over the app, not under the panel. */
+    .overlay { right: var(--tp-w); }
+    body.tp-collapsed .overlay { right: var(--tp-strip); }
+    .toast { left: calc((100% - var(--tp-w)) / 2); }
+    body.tp-collapsed .toast { left: calc((100% - var(--tp-strip)) / 2); }
     #tp-tab {
-      position: fixed; right: 0; top: 12px; z-index: 10001; font: 700 15px/1 system-ui, sans-serif;
-      background: #c0392b; color: #fff; border: 0; border-radius: 8px 0 0 8px; padding: 10px 12px; cursor: pointer;
+      position: fixed; right: calc(var(--tp-w) - 3px); top: 12px; z-index: 10001; font: 700 14px/1 system-ui, sans-serif;
+      background: #c0392b; color: #fff; border: 0; border-radius: 8px 0 0 8px; padding: 10px 10px; cursor: pointer;
+    }
+    body.tp-collapsed #tp-tab {
+      right: 0; top: 0; bottom: 0; width: var(--tp-strip); border-radius: 0; padding: 12px 0;
+      writing-mode: vertical-rl; text-align: start; letter-spacing: .1em;
     }
     #tp {
-      position: fixed; right: 0; top: 0; bottom: 0; width: 320px; z-index: 10000; overflow-y: auto;
-      background: #1b1f27; color: #e8e8e8; border-left: 3px solid #c0392b; padding: 48px 14px 20px;
-      font: 14px/1.35 system-ui, sans-serif; box-shadow: -6px 0 20px rgba(0, 0, 0, .4);
+      position: fixed; right: 0; top: 0; bottom: 0; width: var(--tp-w); z-index: 10000; overflow-y: auto;
+      background: #1b1f27; color: #e8e8e8; border-left: 3px solid #c0392b; padding: 14px 14px 20px;
+      font: 14px/1.35 system-ui, sans-serif; box-sizing: border-box;
     }
-    #tp.closed { display: none; }
+    body.tp-collapsed #tp { display: none; }
     #tp h3 { margin: 16px 0 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #e9a89f; }
     #tp .where { background: #262c38; border-radius: 6px; padding: 6px 8px; font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; }
     #tp label { display: block; margin: 4px 0; }
@@ -302,7 +315,9 @@
     let open = true;
     try { open = sessionStorage.getItem("tp-open") !== "0"; } catch (e) { /* no storage */ }
     function setOpen(v) {
-      open = v; panel.classList.toggle("closed", !open);
+      open = v; document.body.classList.toggle("tp-collapsed", !open);
+      tab.textContent = open ? "▶" : "TEST PANEL";
+      tab.title = open ? "Collapse the test panel" : "Open the test panel";
       try { sessionStorage.setItem("tp-open", open ? "1" : "0"); } catch (e) { /* no storage */ }
     }
     setOpen(open);
