@@ -26,7 +26,10 @@ broken syllable splits, flame rules and missing images.
 ## Sounds: please read
 Letter sounds must be **recorded by a person**. The browser voice says letter *names*
 ("eme"), which the method forbids. Until a sound is recorded:
-- the vowels, syllables, words and instructions use the laptop's Spanish voice (es-419 / es-MX / es-US);
+- the vowels, syllables, words and instructions use the laptop's Spanish voice (Latin American es-419 / es-MX / es-US first,
+  otherwise any Spanish voice). If the laptop has no Spanish voice, the browser reads with an English accent: install one
+  (Windows: Settings → Time & language → Speech → Add voices; Mac: Accessibility → Spoken Content → Manage Voices).
+  The TEST panel in `testing.html` shows which voice is in use;
 - m, s, l, n, f and j use a stretched spelling ("mmm") defined in `content/letters.js`. Listen to these, and
   if the voice says the letter name instead, set that letter's `ttsFallback` to `null`;
 - the other consonants show "Sonido pendiente de grabar".

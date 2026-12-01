@@ -112,6 +112,7 @@
     panel.id = "tp";
     panel.innerHTML =
       '<div class="where" id="tp-where"></div>' +
+      '<p class="note" id="tp-voice"></p>' +
       '<h3>Exercise</h3>' +
       '<label>Level <select id="tp-level"></select></label>' +
       '<label>Mission <select id="tp-mission"></select></label>' +
@@ -308,6 +309,15 @@
     tab.addEventListener("click", function () { tab.blur(); setOpen(!open); });
 
     setSelects(ORDER[0].m, ORDER[0].p, ORDER[0].ex);
+
+    // Which browser voice the app speaks with (voices can load a moment after the page).
+    function showVoice() {
+      const v = App.audio.voiceInfo();
+      $("tp-voice").textContent = v ? "Voice: " + v : "Voice: no Spanish voice on this computer, so the browser will use its default (often English).";
+      $("tp-voice").style.color = v ? "" : "#e9a89f";
+    }
+    showVoice();
+    if (window.speechSynthesis) speechSynthesis.addEventListener("voiceschanged", function () { setTimeout(showVoice, 0); });
 
     // Read now: app.js shows Comenzar on load, which would overwrite it.
     let saved = null;

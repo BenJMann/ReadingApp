@@ -8,6 +8,7 @@
 window.App = window.App || {};
 
 (function () {
+  // Voces preferidas (español latinoamericano); si no hay, cualquier voz en español.
   const VOICE_LANGS = ["es-419", "es-MX", "es-US"];
   let ctx = null;
   let voice = null;
@@ -17,10 +18,13 @@ window.App = window.App || {};
   function pickVoice() {
     if (!window.speechSynthesis) return;
     const voices = speechSynthesis.getVoices();
+    const langOf = function (x) { return x.lang.replace("_", "-").toLowerCase(); };
     for (const lang of VOICE_LANGS) {
-      const v = voices.find(function (x) { return x.lang.replace("_", "-").toLowerCase() === lang.toLowerCase(); });
+      const v = voices.find(function (x) { return langOf(x) === lang.toLowerCase(); });
       if (v) { voice = v; return; }
     }
+    // Cualquier otra voz en español (es-ES, es-AR, "es"…): mejor que una voz en inglés.
+    voice = voices.find(function (x) { return langOf(x) === "es" || langOf(x).indexOf("es-") === 0; }) || null;
   }
   if (window.speechSynthesis) {
     pickVoice();
@@ -114,6 +118,9 @@ window.App = window.App || {};
     },
 
     stop: stop,
+
+    // Voz del navegador en uso (null = no hay ninguna voz en español en este equipo).
+    voiceInfo: function () { return voice ? voice.name + " (" + voice.lang + ")" : null; },
 
     // Frase o instrucción. Devuelve promesa al terminar.
     say: function (text, onWord) {
